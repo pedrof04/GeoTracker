@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTheme } from './hooks/useTheme.js';
 import { useEvents } from './hooks/useEvents.js';
 import { Header } from './components/Header.jsx';
 import { Sidebar } from './components/Sidebar.jsx';
 import { MapView } from './components/MapView.jsx';
 import { EventDetail } from './components/EventDetail.jsx';
+import { isPrescribedFire } from './lib/eonet.js';
 import styles from './App.module.css';
 
-const DEFAULT_FILTERS = { status: 'open', days: 30, category: '' };
+const DEFAULT_FILTERS = { status: 'open', days: 30, category: '', hidePrescribed: false };
 
 export default function App() {
   const { theme, toggle } = useTheme();
@@ -17,7 +18,11 @@ export default function App() {
   );
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [selectedId, setSelectedId] = useState(null);
-  const { events, categories, loading, error, refetch, lastUpdated } = useEvents(filters);
+  const { events: allEvents, categories, loading, error, refetch, lastUpdated } = useEvents(filters);
+  const events = useMemo(
+    () => (filters.hidePrescribed ? allEvents.filter(e => !isPrescribedFire(e)) : allEvents),
+    [allEvents, filters.hidePrescribed]
+  );
 
   // não alternar: o clique no marcador e o "Ver detalhes" do popup chamam isto em sequência
   const handleSelect = (id) => setSelectedId(id);

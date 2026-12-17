@@ -58,6 +58,18 @@ export function Sidebar({ categories, filters, onFiltersChange, events, open = t
             </button>
           ))}
         </div>
+
+        <label className={styles.label}>Fogos</label>
+        <div className={styles.pills}>
+          <button
+            className={`${styles.pill} ${filters.hidePrescribed ? styles.pillActive : ''}`}
+            onClick={() => onFiltersChange({ ...filters, hidePrescribed: !filters.hidePrescribed })}
+            aria-pressed={!!filters.hidePrescribed}
+            title="Esconde as queimadas controladas (Prescribed Fire)"
+          >
+            Esconder queimadas controladas
+          </button>
+        </div>
       </div>
 
       <div className={styles.section}>

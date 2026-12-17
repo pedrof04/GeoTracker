@@ -9,6 +9,7 @@ import {
   useMap,
 } from "react-leaflet";
 import { getCategoryConfig } from "../lib/categoryConfig.js";
+import { daysSince, formatDaysAgo, isStale } from "../lib/eonet.js";
 
 function FlyToSelected({ selectedId, events }) {
   const map = useMap();
@@ -66,7 +67,14 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
       {events.map((feature) => {
         const props = feature.properties;
         if (!props || !feature.geometry) return null;
-        const { id, title, categories, closed } = props;
+        const { id, title, categories, closed, date } = props;
+        const stale = !closed && isStale(date);
+        const lastSeen = (
+          <div style={{ fontSize: 11, marginTop: 4, opacity: 0.7 }}>
+            Último registo {formatDaysAgo(daysSince(date))}
+            {stale && " · sem atualizações recentes"}
+          </div>
+        );
         const catId = categories?.[0]?.id;
         const cfg = getCategoryConfig(catId);
         const color = cfg.color;
@@ -83,7 +91,9 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
               pathOptions={{
                 color: isSelected ? "#fff" : color,
                 fillColor: color,
-                fillOpacity: closed ? 0.35 : 0.82,
+                fillOpacity: closed ? 0.35 : stale ? 0.3 : 0.82,
+                opacity: stale && !isSelected ? 0.5 : 1,
+                dashArray: stale && !isSelected ? "2 3" : null,
                 weight: isSelected ? 2.5 : 1.2,
               }}
               eventHandlers={{ click: () => onSelectEvent(id) }}
@@ -104,6 +114,7 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
                   <div style={{ fontSize: 11, marginTop: 6, opacity: 0.7 }}>
                     {closed ? "⬤ Encerrado" : "⬤ Ativo"}
                   </div>
+                  {lastSeen}
                   <button
                     onClick={() => onSelectEvent(id)}
                     style={{
@@ -134,7 +145,8 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
               pathOptions={{
                 color,
                 fillColor: color,
-                fillOpacity: closed ? 0.1 : 0.2,
+                fillOpacity: closed || stale ? 0.1 : 0.2,
+                opacity: stale && !isSelected ? 0.5 : 1,
                 weight: isSelected ? 2.5 : 1.5,
               }}
               eventHandlers={{ click: () => onSelectEvent(id) }}
@@ -152,6 +164,7 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
                     {cfg.icon} {cfg.label}
                   </div>
                   <strong style={{ fontSize: 13 }}>{title}</strong>
+                  {lastSeen}
                 </div>
               </Popup>
             </Polygon>
@@ -166,7 +179,7 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
               positions={positions}
               pathOptions={{
                 color,
-                opacity: closed ? 0.45 : 0.9,
+                opacity: closed || stale ? 0.45 : 0.9,
                 weight: isSelected ? 5 : 3,
               }}
               eventHandlers={{ click: () => onSelectEvent(id) }}
@@ -177,6 +190,7 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
                     {cfg.icon} {cfg.label}
                   </div>
                   <strong style={{ fontSize: 13 }}>{title}</strong>
+                  {lastSeen}
                 </div>
               </Popup>
             </Polyline>

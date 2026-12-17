@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, ExternalLink, MapPin, Calendar, Tag } from 'lucide-react';
-import { fetchEventDetail } from '../lib/eonet.js';
+import { daysSince, fetchEventDetail, formatDaysAgo, isStale } from '../lib/eonet.js';
 import { getCategoryConfig } from '../lib/categoryConfig.js';
 import styles from './EventDetail.module.css';
 
@@ -61,12 +61,23 @@ export function EventDetail({ eventId, onClose }) {
               <span style={{ color: isClosed ? 'var(--color-text-muted)' : 'var(--color-success)', fontSize: 'var(--text-xs)', fontWeight: 600 }}>
                 {isClosed ? 'Encerrado' : 'Ativo'}
               </span>
-              {isClosed && (
+              {isClosed ? (
                 <span className={styles.closedDate}>
                   {new Date(event.closed).toLocaleDateString('pt-PT')}
                 </span>
+              ) : (
+                <span className={styles.closedDate}>
+                  · último registo {formatDaysAgo(daysSince(lastDate))}
+                </span>
               )}
             </div>
+
+            {!isClosed && isStale(lastDate) && (
+              <p className={styles.staleNote}>
+                Sem novos registos {formatDaysAgo(daysSince(lastDate))}. O EONET só fecha um
+                evento quando a fonte o fecha, por isso pode já ter terminado.
+              </p>
+            )}
 
             <div className={styles.metaGrid}>
               <div className={styles.metaItem}>
