@@ -11,12 +11,16 @@ const DEFAULT_FILTERS = { status: 'open', days: 30, category: '' };
 
 export default function App() {
   const { theme, toggle } = useTheme();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  // em mobile a sidebar cobre o mapa, por isso começa fechada
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => !window.matchMedia('(max-width: 768px)').matches
+  );
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [selectedId, setSelectedId] = useState(null);
   const { events, categories, loading, error, refetch, lastUpdated } = useEvents(filters);
 
-  const handleSelect = (id) => setSelectedId(prev => prev === id ? null : id);
+  // não alternar: o clique no marcador e o "Ver detalhes" do popup chamam isto em sequência
+  const handleSelect = (id) => setSelectedId(id);
 
   return (
     <div className={styles.root}>

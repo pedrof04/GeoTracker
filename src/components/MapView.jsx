@@ -4,6 +4,7 @@ import {
   TileLayer,
   CircleMarker,
   Polygon,
+  Polyline,
   Popup,
   useMap,
 } from "react-leaflet";
@@ -22,29 +23,29 @@ function FlyToSelected({ selectedId, events }) {
         Math.max(map.getZoom(), 5),
         { duration: 1.2 },
       );
-    } else if (g.type === "Polygon") {
-      const lats = g.coordinates[0].map((c) => c[1]);
-      const lngs = g.coordinates[0].map((c) => c[0]);
-      map.flyToBounds(
-        [
-          [Math.min(...lats), Math.min(...lngs)],
-          [Math.max(...lats), Math.max(...lngs)],
-        ],
-        { duration: 1.2 },
-      );
+      return;
     }
+    const coords =
+      g.type === "Polygon" ? g.coordinates[0] : g.type === "LineString" ? g.coordinates : null;
+    if (!coords?.length) return;
+    const lats = coords.map((c) => c[1]);
+    const lngs = coords.map((c) => c[0]);
+    map.flyToBounds(
+      [
+        [Math.min(...lats), Math.min(...lngs)],
+        [Math.max(...lats), Math.max(...lngs)],
+      ],
+      { duration: 1.2, maxZoom: 8 },
+    );
   }, [selectedId]);
   return null;
 }
 
 export function MapView({ events, selectedId, onSelectEvent, theme }) {
-  const tileUrl = useMemo(
-    () =>
-      theme === "light"
-        ? "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-        : "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    [theme],
-  );
+  const tileUrl = useMemo(() => {
+    const style = theme === "light" ? "light_all" : "dark_all";
+    return `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`;
+  }, [theme]);
 
   return (
     <MapContainer
@@ -56,8 +57,8 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
       worldCopyJump
     >
       <TileLayer
-        url={`https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`}
-        attribution='&copy; <a href="[https://carto.com/](https://carto.com/)" target="_blank">CARTO</a> &copy; <a href="[https://openstreetmap.org](https://openstreetmap.org)" target="_blank">OSM</a>'
+        url={tileUrl}
+        attribution='&copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
         maxZoom={20}
       />
       <FlyToSelected selectedId={selectedId} events={events} />
@@ -154,6 +155,31 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
                 </div>
               </Popup>
             </Polygon>
+          );
+        }
+
+        if (geom.type === "LineString") {
+          const positions = geom.coordinates.map(([lng, lat]) => [lat, lng]);
+          return (
+            <Polyline
+              key={id}
+              positions={positions}
+              pathOptions={{
+                color,
+                opacity: closed ? 0.45 : 0.9,
+                weight: isSelected ? 5 : 3,
+              }}
+              eventHandlers={{ click: () => onSelectEvent(id) }}
+            >
+              <Popup>
+                <div style={{ fontFamily: "var(--font-body)", minWidth: 160 }}>
+                  <div style={{ fontSize: 11, color, fontWeight: 600, marginBottom: 4 }}>
+                    {cfg.icon} {cfg.label}
+                  </div>
+                  <strong style={{ fontSize: 13 }}>{title}</strong>
+                </div>
+              </Popup>
+            </Polyline>
           );
         }
 

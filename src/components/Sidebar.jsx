@@ -24,7 +24,7 @@ export function Sidebar({ categories, filters, onFiltersChange, events, open = t
       aria-hidden={!open}
     >
       <div className={styles.mobileHeader}>
-        <button className={styles.closeBtn} onClick={() => { console.log('sidebar close clicked'); onClose && onClose(); }} aria-label="Fechar menu">
+        <button className={styles.closeBtn} onClick={onClose} aria-label="Fechar menu">
           <X size={16} />
         </button>
       </div>

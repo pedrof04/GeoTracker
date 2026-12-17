@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { fetchEvents, fetchCategories } from '../lib/eonet.js';
+import { fetchEvents, fetchCategories, latestFeaturePerEvent } from '../lib/eonet.js';
 
 export function useEvents(filters) {
   const [events, setEvents] = useState([]);
@@ -11,18 +11,20 @@ export function useEvents(filters) {
 
   const load = useCallback(async () => {
     if (abortRef.current) abortRef.current.abort();
-    abortRef.current = new AbortController();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchEvents(filters);
-      setEvents(data.features || []);
+      const data = await fetchEvents(filters, { signal: controller.signal });
+      setEvents(latestFeaturePerEvent(data.features));
       setLastUpdated(new Date());
     } catch (e) {
       if (e.name !== 'AbortError') setError(e.message);
     } finally {
-      setLoading(false);
+      // só o pedido mais recente controla o estado de loading
+      if (abortRef.current === controller) setLoading(false);
     }
   }, [filters.category, filters.status, filters.days]);
 
@@ -34,6 +36,7 @@ export function useEvents(filters) {
 
   useEffect(() => {
     load();
+    return () => abortRef.current?.abort();
   }, [load]);
 
   return { events, categories, loading, error, refetch: load, lastUpdated };

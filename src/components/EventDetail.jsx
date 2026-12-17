@@ -10,12 +10,14 @@ export function EventDetail({ eventId, onClose }) {
 
   useEffect(() => {
     if (!eventId) return;
+    const controller = new AbortController();
     setLoading(true);
     setEvent(null);
-    fetchEventDetail(eventId)
+    fetchEventDetail(eventId, { signal: controller.signal })
       .then(setEvent)
-      .catch(console.error)
-      .finally(() => setLoading(false));
+      .catch(e => { if (e.name !== 'AbortError') console.error(e); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
   }, [eventId]);
 
   const cfg = event ? getCategoryConfig(event.categories?.[0]?.id) : null;

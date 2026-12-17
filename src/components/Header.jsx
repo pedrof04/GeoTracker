@@ -33,7 +33,7 @@ export function Header({
 
       <button
         type="button"
-        onClick={() => { console.log('hamburger clicked'); onToggleSidebar && onToggleSidebar(); }}
+        onClick={onToggleSidebar}
         className={styles.hamburger}
         aria-label="Abrir menu"
         aria-controls="filters-sidebar"
@@ -44,7 +44,7 @@ export function Header({
       </button>
 
       <div className={styles.right}>
-        <div className={styles.mobileStats} aria-hidden={false}>
+        <div className={styles.mobileStats} >
           <span className={styles.statValueMobile}>{eventCount}</span>
           <span className={styles.statLabelMobile}>{timeStr}</span>
         </div>
@@ -63,7 +63,7 @@ export function Header({
 
         <div className={styles.actions}>
           <button
-            onClick={() => { console.log('refresh clicked'); onRefresh && onRefresh(); }}
+            onClick={onRefresh}
             disabled={loading}
             className={styles.iconBtn}
             aria-label="Atualizar dados"
@@ -72,7 +72,7 @@ export function Header({
             <RefreshCw size={16} className={loading ? styles.spin : ''} />
           </button>
           <button
-            onClick={() => { console.log('theme toggle clicked'); onToggleTheme && onToggleTheme(); }}
+            onClick={onToggleTheme}
             className={styles.iconBtn}
             aria-label={`Mudar para tema ${theme === 'dark' ? 'claro' : 'escuro'}`}
             title="Mudar tema"
