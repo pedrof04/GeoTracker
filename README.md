@@ -15,7 +15,7 @@
 
 ---
 
-![screenshot placeholder](public/preview.png)
+![GeoTracker — mapa de eventos naturais ativos](public/preview.png)
 
 ## Sobre
 
@@ -23,9 +23,11 @@ GeoTracker é uma web app que visualiza eventos geológicos e naturais em tempo 
 
 ## Funcionalidades
 
-- 🗺️ Mapa interativo com estilo escuro (CARTO Dark Matter)
+- 🗺️ Mapa interativo CARTO que acompanha o tema (Dark Matter / Positron)
 - 🔥 Suporte a 13+ categorias de eventos (fogos, vulcões, terramotos, cheias, tempestades...)
 - 🎛️ Filtros por estado (ativo / encerrado), período (7–90 dias) e categoria
+- 🕒 Eventos sem atualizações há mais de 14 dias aparecem esbatidos, com o tempo desde o último registo
+- 🔥 Opção para esconder queimadas controladas
 - 📋 Painel de detalhe com magnitude, fontes, datas e histórico de posições
 - 🌙 Dark mode e Light mode
 - 🔄 Atualização manual dos dados em tempo real
@@ -51,7 +53,10 @@ cd geotracker
 # 2. Instalar dependências
 npm install
 
-# 3. Arrancar o servidor de desenvolvimento
+# 3. Configurar a chave da CARTO (necessária para os tiles do mapa)
+echo "VITE_CARTO_KEY=a-tua-chave" > .env
+
+# 4. Arrancar o servidor de desenvolvimento
 npm run dev
 ```
 

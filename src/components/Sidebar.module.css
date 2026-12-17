@@ -119,6 +119,9 @@
   .sidebar { width: 180px; }
 }
 
+/* o botão de fechar só existe em mobile */
+.mobileHeader { display: none; }
+
 /* Mobile behavior: slide-in overlay */
 @media (max-width: 768px) {
   .sidebar {
