@@ -105,4 +105,6 @@ MIT — livre para usar, modificar e distribuir.
 
 <div align="center">
   <sub>Dados fornecidos pela <a href="https://eonet.gsfc.nasa.gov">NASA EONET</a> · Mapa © <a href="https://carto.com">CARTO</a> © <a href="https://openstreetmap.org">OpenStreetMap</a></sub>
+  <br />
+  <sub>Feito por <a href="https://pedroferreira.fun">Pedro Ferreira</a></sub>
 </div>
