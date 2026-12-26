@@ -103,6 +103,9 @@ export function Sidebar({ categories, filters, onFiltersChange, events, open = t
 
       <div className={styles.footer}>
         <span>NASA EONET v3</span>
+        <span lang="en">
+          Made by <a href="https://pedroferreira.fun" target="_blank" rel="noopener">Pedro Ferreira</a>
+        </span>
       </div>
     </aside>
   );
