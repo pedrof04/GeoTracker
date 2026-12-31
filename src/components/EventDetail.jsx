@@ -4,12 +4,18 @@ import { daysSince, fetchEventDetail, formatDaysAgo, isStale } from '../lib/eone
 import { getCategoryConfig } from '../lib/categoryConfig.js';
 import styles from './EventDetail.module.css';
 
-export function EventDetail({ eventId, onClose }) {
+// `detail` já vem preenchido nas fontes que não são o EONET; sem ele, vai-se buscar à API
+export function EventDetail({ eventId, detail, onClose }) {
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!eventId) return;
+    if (detail) {
+      setEvent(detail);
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     setLoading(true);
     setEvent(null);
@@ -18,10 +24,11 @@ export function EventDetail({ eventId, onClose }) {
       .catch(e => { if (e.name !== 'AbortError') console.error(e); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [eventId]);
+  }, [eventId, detail]);
 
   const cfg = event ? getCategoryConfig(event.categories?.[0]?.id) : null;
   const isClosed = !!event?.closed;
+  const isInstant = !!event?.instant;
   const firstDate = event?.geometry?.[0]?.date;
   const lastDate = event?.geometry?.[event.geometry.length - 1]?.date;
 
@@ -53,6 +60,11 @@ export function EventDetail({ eventId, onClose }) {
               <p className={styles.desc}>{event.description}</p>
             )}
 
+            {isInstant ? (
+              <div className={styles.statusRow}>
+                <span className={styles.closedDate}>Ocorreu {formatDaysAgo(daysSince(lastDate))}</span>
+              </div>
+            ) : (
             <div className={styles.statusRow}>
               <span
                 className={styles.statusDot}
@@ -71,8 +83,9 @@ export function EventDetail({ eventId, onClose }) {
                 </span>
               )}
             </div>
+            )}
 
-            {!isClosed && isStale(lastDate) && (
+            {!isClosed && !detail && isStale(lastDate) && (
               <p className={styles.staleNote}>
                 Sem novos registos {formatDaysAgo(daysSince(lastDate))}. O EONET só fecha um
                 evento quando a fonte o fecha, por isso pode já ter terminado.
@@ -82,8 +95,12 @@ export function EventDetail({ eventId, onClose }) {
             <div className={styles.metaGrid}>
               <div className={styles.metaItem}>
                 <Calendar size={12} />
-                <span>Início</span>
-                <strong>{firstDate ? new Date(firstDate).toLocaleDateString('pt-PT') : '—'}</strong>
+                <span>{isInstant ? 'Data' : 'Início'}</span>
+                <strong>
+                  {!firstDate ? '—' : isInstant
+                    ? new Date(firstDate).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })
+                    : new Date(firstDate).toLocaleDateString('pt-PT')}
+                </strong>
               </div>
               {event.geometry?.length > 1 && (
                 <div className={styles.metaItem}>
@@ -92,11 +109,13 @@ export function EventDetail({ eventId, onClose }) {
                   <strong>{lastDate ? new Date(lastDate).toLocaleDateString('pt-PT') : '—'}</strong>
                 </div>
               )}
-              <div className={styles.metaItem}>
-                <MapPin size={12} />
-                <span>Registos</span>
-                <strong>{event.geometry?.length ?? 0}</strong>
-              </div>
+              {!detail && (
+                <div className={styles.metaItem}>
+                  <MapPin size={12} />
+                  <span>Registos</span>
+                  <strong>{event.geometry?.length ?? 0}</strong>
+                </div>
+              )}
             </div>
 
             {event.geometry?.some(g => g.magnitudeValue) && (
@@ -132,7 +151,7 @@ export function EventDetail({ eventId, onClose }) {
               </div>
             )}
 
-            {event.geometry?.length > 1 && (
+            {!detail && event.geometry?.length > 1 && (
               <div className={styles.section}>
                 <div className={styles.sectionLabel}><MapPin size={11} /> Histórico de posições</div>
                 <div className={styles.timeline}>

@@ -6,9 +6,10 @@ import { Sidebar } from './components/Sidebar.jsx';
 import { MapView } from './components/MapView.jsx';
 import { EventDetail } from './components/EventDetail.jsx';
 import { isPrescribedFire } from './lib/eonet.js';
+import { isInRegion } from './lib/geo.js';
 import styles from './App.module.css';
 
-const DEFAULT_FILTERS = { status: 'open', days: 30, category: '', hidePrescribed: false };
+const DEFAULT_FILTERS = { status: 'open', days: 30, category: '', region: 'world', hidePrescribed: false };
 
 export default function App() {
   const { theme, toggle } = useTheme();
@@ -20,9 +21,12 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(null);
   const { events: allEvents, categories, loading, error, refetch, lastUpdated } = useEvents(filters);
   const events = useMemo(
-    () => (filters.hidePrescribed ? allEvents.filter(e => !isPrescribedFire(e)) : allEvents),
-    [allEvents, filters.hidePrescribed]
+    () => allEvents.filter(e =>
+      isInRegion(e, filters.region) && !(filters.hidePrescribed && isPrescribedFire(e))
+    ),
+    [allEvents, filters.region, filters.hidePrescribed]
   );
+  const selected = selectedId ? events.find(e => e.properties.id === selectedId) : null;
 
   // não alternar: o clique no marcador e o "Ver detalhes" do popup chamam isto em sequência
   const handleSelect = (id) => setSelectedId(id);
@@ -61,10 +65,15 @@ export default function App() {
             selectedId={selectedId}
             onSelectEvent={handleSelect}
             theme={theme}
+            region={filters.region}
           />
         </main>
         {selectedId && (
-          <EventDetail eventId={selectedId} onClose={() => setSelectedId(null)} />
+          <EventDetail
+            eventId={selectedId}
+            detail={selected?.properties.detail}
+            onClose={() => setSelectedId(null)}
+          />
         )}
       </div>
     </div>

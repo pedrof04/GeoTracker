@@ -19,12 +19,13 @@
 
 ## Sobre
 
-GeoTracker é uma web app que visualiza eventos geológicos e naturais em tempo real usando a API pública [NASA EONET v3](https://eonet.gsfc.nasa.gov/docs/v3). Os eventos — fogos, tempestades, vulcões, terramotos, cheias e mais — aparecem num mapa interativo com filtros, detalhe completo e histórico de posições.
+GeoTracker é uma web app que visualiza eventos geológicos e naturais em tempo real usando dados públicos da NASA EONET, do IPMA, da EMSC e do GDACS. Os eventos — fogos, tempestades, vulcões, terramotos, cheias e mais — aparecem num mapa interativo com filtros, detalhe completo e histórico de posições.
 
 ## Funcionalidades
 
 - 🗺️ Mapa interativo CARTO que acompanha o tema (Dark Matter / Positron)
 - 🔥 Suporte a 13+ categorias de eventos (fogos, vulcões, terramotos, cheias, tempestades...)
+- 🌍 Filtro por região: Mundo, Europa ou Portugal (com Açores e Madeira)
 - 🎛️ Filtros por estado (ativo / encerrado), período (7–90 dias) e categoria
 - 🕒 Eventos sem atualizações há mais de 14 dias aparecem esbatidos, com o tempo desde o último registo
 - 🔥 Opção para esconder queimadas controladas
@@ -38,7 +39,7 @@ GeoTracker é uma web app que visualiza eventos geológicos e naturais em tempo 
 | --------- | --------------------------------------- |
 | Framework | React 18 + Vite 6                       |
 | Mapa      | Leaflet + React-Leaflet                 |
-| Dados     | NASA EONET API v3 (sem autenticação)    |
+| Dados     | NASA EONET, IPMA, EMSC, GDACS           |
 | Estilos   | CSS Modules + design system customizado |
 | Icons     | Lucide React                            |
 | Deploy    | Vercel                                  |
@@ -76,6 +77,8 @@ A pasta `/dist` fica pronta para deploy em qualquer serviço de hosting estátic
 src/
 ├── lib/
 │   ├── eonet.js            # funções de fetch à API NASA EONET
+│   ├── sources.js          # fontes de dados e normalização dos eventos
+│   ├── geo.js              # regiões e deteção de eventos repetidos
 │   └── categoryConfig.js   # cores e labels por categoria de evento
 ├── hooks/
 │   ├── useEvents.js        # estado global dos eventos
@@ -87,24 +90,27 @@ src/
     └── EventDetail.jsx      # painel lateral de detalhe do evento
 ```
 
-## API
+## Fontes de dados
 
-Usa a [NASA EONET v3](https://eonet.gsfc.nasa.gov/docs/v3) — **gratuita e sem autenticação**.
+Todas gratuitas e sem autenticação.
 
-```
-GET /api/v3/events/geojson   # eventos em formato GeoJSON
-GET /api/v3/categories        # lista de categorias disponíveis
-GET /api/v3/events/:id        # detalhe de um evento específico
-```
+| Fonte | O que traz | Condições |
+| ----- | ---------- | --------- |
+| [NASA EONET v3](https://eonet.gsfc.nasa.gov/docs/v3) | Eventos naturais em todo o mundo | — |
+| [IPMA](https://api.ipma.pt) | Sismos de magnitude 2+ em Portugal e arredores (últimos 30 dias) | Citar a fonte; uso sem fins lucrativos |
+| [EMSC-CSEM](https://www.seismicportal.eu) | Sismos de magnitude 4+ na Europa | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [GDACS](https://www.gdacs.org) | Cheias, secas e fogos florestais de grande dimensão | Citar "Global Disaster Awareness and Coordination System, GDACS" |
+
+Os eventos repetidos entre fontes são juntos num só. A informação é indicativa e não substitui a das autoridades.
 
 ## Licença
 
-MIT — livre para usar, modificar e distribuir.
+MIT — livre para usar, modificar e distribuir o código. Os dados seguem as condições de cada fonte.
 
 ---
 
 <div align="center">
-  <sub>Dados fornecidos pela <a href="https://eonet.gsfc.nasa.gov">NASA EONET</a> · Mapa © <a href="https://carto.com">CARTO</a> © <a href="https://openstreetmap.org">OpenStreetMap</a></sub>
+  <sub>Dados: <a href="https://eonet.gsfc.nasa.gov">NASA EONET</a>, <a href="https://www.ipma.pt">IPMA</a>, <a href="https://www.seismicportal.eu">EMSC-CSEM</a> e <a href="https://www.gdacs.org">GDACS</a> · Mapa © <a href="https://carto.com">CARTO</a> © <a href="https://openstreetmap.org">OpenStreetMap</a></sub>
   <br />
   <sub>Feito por <a href="https://pedroferreira.fun">Pedro Ferreira</a></sub>
 </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -10,6 +10,7 @@ import {
 } from "react-leaflet";
 import { getCategoryConfig } from "../lib/categoryConfig.js";
 import { daysSince, formatDaysAgo, isStale } from "../lib/eonet.js";
+import { regionBounds } from "../lib/geo.js";
 
 function FlyToSelected({ selectedId, events }) {
   const map = useMap();
@@ -42,7 +43,27 @@ function FlyToSelected({ selectedId, events }) {
   return null;
 }
 
-export function MapView({ events, selectedId, onSelectEvent, theme }) {
+const WORLD_VIEW = { center: [20, 0], zoom: 2 };
+
+function FlyToRegion({ region }) {
+  const map = useMap();
+  const previous = useRef(region);
+  useEffect(() => {
+    if (previous.current === region) return; // não mexer no mapa ao abrir a app
+    previous.current = region;
+    const bounds = regionBounds(region);
+    if (bounds) map.flyToBounds(bounds, { duration: 1.2 });
+    else map.flyTo(WORLD_VIEW.center, WORLD_VIEW.zoom, { duration: 1.2 });
+  }, [region, map]);
+  return null;
+}
+
+// Nos sismos o tamanho do marcador segue a magnitude, para um M2 não parecer um M6
+function markerRadius({ instant, magnitudeValue }) {
+  return instant ? Math.min(12, Math.max(3, magnitudeValue * 1.5)) : 7;
+}
+
+export function MapView({ events, selectedId, onSelectEvent, theme, region }) {
   const tileUrl = useMemo(() => {
     const style = theme === "light" ? "light_all" : "dark_all";
     return `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`;
@@ -50,8 +71,8 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
 
   return (
     <MapContainer
-      center={[20, 0]}
-      zoom={2}
+      center={WORLD_VIEW.center}
+      zoom={WORLD_VIEW.zoom}
       minZoom={1}
       maxZoom={14}
       style={{ height: "100%", width: "100%" }}
@@ -62,17 +83,19 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
         attribution='&copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
         maxZoom={20}
       />
+      <FlyToRegion region={region} />
       <FlyToSelected selectedId={selectedId} events={events} />
 
       {events.map((feature) => {
         const props = feature.properties;
         if (!props || !feature.geometry) return null;
-        const { id, title, categories, closed, date } = props;
-        const stale = !closed && isStale(date);
+        const { id, title, categories, closed, date, source, instant } = props;
+        const stale = !instant && !closed && isStale(date);
         const lastSeen = (
           <div style={{ fontSize: 11, marginTop: 4, opacity: 0.7 }}>
-            Último registo {formatDaysAgo(daysSince(date))}
+            {instant ? "Ocorreu" : "Último registo"} {formatDaysAgo(daysSince(date))}
             {stale && " · sem atualizações recentes"}
+            {source && ` · ${source}`}
           </div>
         );
         const catId = categories?.[0]?.id;
@@ -87,7 +110,7 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
             <CircleMarker
               key={id}
               center={[lat, lng]}
-              radius={isSelected ? 11 : 7}
+              radius={markerRadius(props) + (isSelected ? 4 : 0)}
               pathOptions={{
                 color: isSelected ? "#fff" : color,
                 fillColor: color,
@@ -111,9 +134,11 @@ export function MapView({ events, selectedId, onSelectEvent, theme }) {
                     {cfg.icon} {cfg.label}
                   </div>
                   <strong style={{ fontSize: 13 }}>{title}</strong>
-                  <div style={{ fontSize: 11, marginTop: 6, opacity: 0.7 }}>
-                    {closed ? "⬤ Encerrado" : "⬤ Ativo"}
-                  </div>
+                  {!instant && (
+                    <div style={{ fontSize: 11, marginTop: 6, opacity: 0.7 }}>
+                      {closed ? "⬤ Encerrado" : "⬤ Ativo"}
+                    </div>
+                  )}
                   {lastSeen}
                   <button
                     onClick={() => onSelectEvent(id)}

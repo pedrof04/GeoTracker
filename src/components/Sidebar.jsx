@@ -1,5 +1,7 @@
 import { Filter, X } from 'lucide-react';
 import { getCategoryConfig } from '../lib/categoryConfig.js';
+import { REGIONS } from '../lib/geo.js';
+import { SOURCES } from '../lib/sources.js';
 import styles from './Sidebar.module.css';
 
 const DAYS_OPTIONS = [7, 14, 30, 60, 90];
@@ -32,6 +34,19 @@ export function Sidebar({ categories, filters, onFiltersChange, events, open = t
         <h3 className={styles.sectionTitle}>
           <Filter size={12} /> Filtros
         </h3>
+
+        <label className={styles.label}>Região</label>
+        <div className={styles.pills}>
+          {Object.entries(REGIONS).map(([id, r]) => (
+            <button
+              key={id}
+              className={`${styles.pill} ${filters.region === id ? styles.pillActive : ''}`}
+              onClick={() => onFiltersChange({ ...filters, region: id })}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
 
         <label className={styles.label}>Estado</label>
         <div className={styles.pills}>
@@ -102,7 +117,16 @@ export function Sidebar({ categories, filters, onFiltersChange, events, open = t
       </div>
 
       <div className={styles.footer}>
-        <span>NASA EONET v3</span>
+        <span>
+          Dados:{' '}
+          {SOURCES.map((s, i) => (
+            <span key={s.id}>
+              {i > 0 && ' · '}
+              <a href={s.url} title={s.title} target="_blank" rel="noopener noreferrer">{s.name}</a>
+            </span>
+          ))}
+        </span>
+        <span>Informação indicativa. Em caso de emergência, segue as autoridades.</span>
         <span lang="en">
           Made by <a href="https://pedroferreira.fun" target="_blank" rel="noopener">Pedro Ferreira</a>
         </span>

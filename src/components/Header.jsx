@@ -27,7 +27,7 @@ export function Header({
         </svg>
         <div>
           <span className={styles.title}>GeoTracker</span>
-          <span className={styles.subtitle}>NASA EONET</span>
+          <span className={styles.subtitle}>Eventos naturais</span>
         </div>
       </div>
 
