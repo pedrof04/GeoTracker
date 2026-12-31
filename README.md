@@ -27,11 +27,15 @@ GeoTracker é uma web app que visualiza eventos geológicos e naturais em tempo 
 - 🔥 Suporte a 13+ categorias de eventos (fogos, vulcões, terramotos, cheias, tempestades...)
 - 🌍 Filtro por região: Mundo, Europa ou Portugal (com Açores e Madeira)
 - 🎛️ Filtros por estado (ativo / encerrado), período (7–90 dias) e categoria
+- 🫨 Sismos com marcador proporcional à magnitude e contados à parte: já aconteceram, por isso não entram nos eventos ativos
+- 🔗 Eventos repetidos entre fontes aparecem uma só vez
 - 🕒 Eventos sem atualizações há mais de 14 dias aparecem esbatidos, com o tempo desde o último registo
 - 🔥 Opção para esconder queimadas controladas
-- 📋 Painel de detalhe com magnitude, fontes, datas e histórico de posições
+- 📋 Painel de detalhe com magnitude, fontes e datas, e histórico de posições nos eventos da NASA
 - 🌙 Dark mode e Light mode
-- 🔄 Atualização manual dos dados em tempo real
+- 🔄 Atualização manual dos dados
+- 🛟 Se uma fonte falhar, as outras continuam a aparecer e um aviso indica qual não respondeu
+- 📱 Adaptado a mobile
 
 ## Stack
 
@@ -48,8 +52,8 @@ GeoTracker é uma web app que visualiza eventos geológicos e naturais em tempo 
 
 ```bash
 # 1. Clonar o repositório
-git clone https://github.com/teu-username/geotracker.git
-cd geotracker
+git clone https://github.com/pedrof04/GeoTracker.git
+cd GeoTracker
 
 # 2. Instalar dependências
 npm install
@@ -69,6 +73,8 @@ Abre [http://localhost:5173](http://localhost:5173) no browser.
 npm run build
 ```
 
+A `VITE_CARTO_KEY` tem de estar definida no momento do build, também no serviço de hosting.
+
 A pasta `/dist` fica pronta para deploy em qualquer serviço de hosting estático (Vercel, Netlify, GitHub Pages).
 
 ## Estrutura do projeto
@@ -81,12 +87,12 @@ src/
 │   ├── geo.js              # regiões e deteção de eventos repetidos
 │   └── categoryConfig.js   # cores e labels por categoria de evento
 ├── hooks/
-│   ├── useEvents.js        # estado global dos eventos
+│   ├── useEvents.js        # carrega e junta os eventos das várias fontes
 │   └── useTheme.js         # dark/light mode
 └── components/
-    ├── Header.jsx           # barra de topo com contador e controlos
+    ├── Header.jsx           # barra de topo com contadores e controlos
     ├── Sidebar.jsx          # filtros e lista de categorias
-    ├── MapView.jsx          # mapa Leaflet com markers e polígonos
+    ├── MapView.jsx          # mapa Leaflet com marcadores, linhas e polígonos
     └── EventDetail.jsx      # painel lateral de detalhe do evento
 ```
 
@@ -101,7 +107,13 @@ Todas gratuitas e sem autenticação.
 | [EMSC-CSEM](https://www.seismicportal.eu) | Sismos de magnitude 4+ na Europa | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [GDACS](https://www.gdacs.org) | Cheias, secas e fogos florestais de grande dimensão | Citar "Global Disaster Awareness and Coordination System, GDACS" |
 
-Os eventos repetidos entre fontes são juntos num só. A informação é indicativa e não substitui a das autoridades.
+### Limitações
+
+- Só se carregam os 1000 eventos mais recentes da NASA. Quando há mais, o contador mostra um `+`.
+- O GDACS devolve no máximo 100 eventos por pedido, por isso podem faltar cheias e secas antigas em períodos longos.
+- Os fogos mais pequenos em Portugal e no resto da Europa não aparecem: o GDACS só inclui os de grande dimensão.
+
+A informação é indicativa e não substitui a das autoridades.
 
 ## Licença
 
