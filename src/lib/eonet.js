@@ -1,6 +1,10 @@
 const BASE = 'https://eonet.gsfc.nasa.gov/api/v3';
 
-export async function fetchEvents({ category = '', status = 'open', days = 30, limit = 300 } = {}, { signal } = {}) {
+// Conta eventos, não posições. Só é atingido com encerrados: 1000 já são ~3 MB e ~10 s,
+// e pedir tudo (90 dias) aproxima-se dos 30 s.
+export const EONET_LIMIT = 1000;
+
+export async function fetchEvents({ category = '', status = 'open', days = 30, limit = EONET_LIMIT } = {}, { signal } = {}) {
   const params = new URLSearchParams({ status, limit: String(limit), days: String(days) });
   if (category) params.set('category', category);
   const res = await fetch(`${BASE}/events/geojson?${params}`, { signal });

@@ -97,8 +97,10 @@
 .mobileStats { display: none; }
 
 @media (max-width: 768px) {
+  .header { gap: var(--space-2); padding: 0 var(--space-3); }
+  .right { gap: var(--space-2); }
   .stats { display: none; }
-  .mobileStats { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--text-xs); }
+  .mobileStats { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; white-space: nowrap; color: var(--color-text-muted); font-size: var(--text-xs); }
   .statValueMobile { font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
   .statLabelMobile { opacity: 0.8; }
 }
@@ -109,9 +111,15 @@
   justify-content: center;
   width: 36px;
   height: 36px;
+  flex-shrink: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-muted);
   margin-left: 6px;
 }
 .hamburger:hover { background: var(--color-surface-offset); color: var(--color-text); }
+
+/* não cabem em ecrãs muito estreitos: o menu tem prioridade */
+@media (max-width: 340px) {
+  .mobileStats { display: none; }
+}

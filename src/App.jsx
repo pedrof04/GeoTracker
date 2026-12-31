@@ -19,13 +19,14 @@ export default function App() {
   );
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [selectedId, setSelectedId] = useState(null);
-  const { events: allEvents, categories, loading, error, refetch, lastUpdated } = useEvents(filters);
+  const { events: allEvents, truncated, categories, loading, error, refetch, lastUpdated } = useEvents(filters);
   const events = useMemo(
     () => allEvents.filter(e =>
       isInRegion(e, filters.region) && !(filters.hidePrescribed && isPrescribedFire(e))
     ),
     [allEvents, filters.region, filters.hidePrescribed]
   );
+  const quakeCount = events.filter(e => e.properties.instant).length;
   const selected = selectedId ? events.find(e => e.properties.id === selectedId) : null;
 
   // não alternar: o clique no marcador e o "Ver detalhes" do popup chamam isto em sequência
@@ -39,7 +40,10 @@ export default function App() {
         onRefresh={refetch}
         loading={loading}
         lastUpdated={lastUpdated}
-        eventCount={events.length}
+        eventCount={events.length - quakeCount}
+        quakeCount={quakeCount}
+        truncated={truncated}
+        status={filters.status}
         onToggleSidebar={() => setSidebarOpen(s => !s)}
         sidebarOpen={sidebarOpen}
       />
@@ -68,10 +72,10 @@ export default function App() {
             region={filters.region}
           />
         </main>
-        {selectedId && (
+        {selected && (
           <EventDetail
             eventId={selectedId}
-            detail={selected?.properties.detail}
+            detail={selected.properties.detail}
             onClose={() => setSelectedId(null)}
           />
         )}

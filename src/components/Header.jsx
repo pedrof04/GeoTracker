@@ -1,6 +1,8 @@
 import { Sun, Moon, RefreshCw, Menu } from 'lucide-react';
 import styles from './Header.module.css';
 
+const STATUS_LABEL = { open: 'ativos', closed: 'encerrados', all: 'eventos' };
+
 export function Header({
   theme,
   onToggleTheme,
@@ -8,12 +10,19 @@ export function Header({
   loading,
   lastUpdated,
   eventCount,
+  quakeCount,
+  truncated,
+  status,
   onToggleSidebar,
   sidebarOpen,
 }) {
   const timeStr = lastUpdated
     ? lastUpdated.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
     : '—';
+
+  // os sismos contam à parte: já aconteceram, não estão ativos nem encerrados
+  const count = `${eventCount}${truncated ? '+' : ''}`;
+  const countTitle = truncated ? 'Há mais eventos do que os mostrados: só se carregam os mais recentes' : undefined;
 
   return (
     <header className={styles.header}>
@@ -45,14 +54,19 @@ export function Header({
 
       <div className={styles.right}>
         <div className={styles.mobileStats} >
-          <span className={styles.statValueMobile}>{eventCount}</span>
-          <span className={styles.statLabelMobile}>{timeStr}</span>
+          <span className={styles.statValueMobile} title={countTitle}>{count} {STATUS_LABEL[status]}</span>
+          <span className={styles.statLabelMobile}>{quakeCount} sismos</span>
         </div>
 
         <div className={styles.stats}>
+          <span className={styles.stat} title={countTitle}>
+            <span className={styles.statValue}>{count}</span>
+            <span className={styles.statLabel}>{STATUS_LABEL[status]}</span>
+          </span>
+          <span className={styles.separator} />
           <span className={styles.stat}>
-            <span className={styles.statValue}>{eventCount}</span>
-            <span className={styles.statLabel}>eventos</span>
+            <span className={styles.statValue}>{quakeCount}</span>
+            <span className={styles.statLabel}>sismos</span>
           </span>
           <span className={styles.separator} />
           <span className={styles.stat}>

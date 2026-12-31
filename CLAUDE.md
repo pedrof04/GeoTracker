@@ -27,7 +27,7 @@ Filters are applied in two places:
 
 `src/lib/sources.js` defines the sources. Each fetcher normalizes its data to EONET-like GeoJSON features plus `source`, `instant` and `detail`. `useEvents` loads them independently, so a slow or failing source does not block the others. `mergeSources` (`src/lib/geo.js`) then drops cross-source duplicates by category, distance and time; the order of `SOURCES` decides which one is kept.
 
-`instant` marks earthquakes, which have no open/closed state: they ignore the `status` filter and are never stale.
+`instant` marks earthquakes, which have no open/closed state: they ignore the `status` filter, are never stale, and are counted separately in the header.
 
 For EONET events, `EventDetail` fetches `/events/:id` for the full position history. Events from the other sources carry a prebuilt `properties.detail` in that same shape and trigger no request.
 
@@ -35,7 +35,7 @@ For EONET events, `EventDetail` fetches `/events/:id` for the full position hist
 
 ## External service behavior
 
-- `/events/geojson` returns one feature per recorded position, not per event. `latestFeaturePerEvent` reduces this to one per event; skipping it inflates the counts and produces duplicate React keys. The `limit` parameter counts events, not features.
+- `/events/geojson` returns one feature per recorded position, not per event. `latestFeaturePerEvent` reduces this to one per event; skipping it inflates the counts and produces duplicate React keys. The `limit` parameter counts events, not features. `EONET_LIMIT` is only reached with closed events; the header then shows a `+`. Raising it gets slow: 5000 events take about 29 s, close to the 30 s source timeout.
 - The two endpoints have different shapes: GeoJSON features have a single `geometry` and `properties.date`, while `/events/:id` has a `geometry` array with a date on each entry.
 - `MapView` handles `Point`, `Polygon` and `LineString`. Any other geometry type is silently not drawn. `FlyToSelected` handles the same types separately, so update both.
 - Open events are often never closed by their source. Those with no record for more than `STALE_DAYS` are dimmed on the map instead of hidden.

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { fetchCategories } from '../lib/eonet.js';
+import { EONET_LIMIT, fetchCategories } from '../lib/eonet.js';
 import { mergeSources } from '../lib/geo.js';
 import { SOURCES, sourcesFor } from '../lib/sources.js';
 
@@ -57,7 +57,8 @@ export function useEvents(filters) {
     () => mergeSources(SOURCES.map(s => bySource[s.id] ?? [])),
     [bySource]
   );
+  const truncated = (bySource.EONET?.length ?? 0) >= EONET_LIMIT;
   const error = failed.length ? `Sem resposta de: ${failed.join(', ')}` : null;
 
-  return { events, categories, loading, error, refetch: load, lastUpdated };
+  return { events, truncated, categories, loading, error, refetch: load, lastUpdated };
 }
