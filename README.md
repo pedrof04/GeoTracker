@@ -80,20 +80,29 @@ A pasta `/dist` fica pronta para deploy em qualquer serviço de hosting estátic
 ## Estrutura do projeto
 
 ```
-src/
-├── lib/
-│   ├── eonet.js            # funções de fetch à API NASA EONET
-│   ├── sources.js          # fontes de dados e normalização dos eventos
-│   ├── geo.js              # regiões e deteção de eventos repetidos
-│   └── categoryConfig.js   # cores e labels por categoria de evento
-├── hooks/
-│   ├── useEvents.js        # carrega e junta os eventos das várias fontes
-│   └── useTheme.js         # dark/light mode
-└── components/
-    ├── Header.jsx           # barra de topo com contadores e controlos
-    ├── Sidebar.jsx          # filtros e lista de categorias
-    ├── MapView.jsx          # mapa Leaflet com marcadores, linhas e polígonos
-    └── EventDetail.jsx      # painel lateral de detalhe do evento
+GeoTracker/
+├── index.html
+├── vite.config.js
+├── .env                         # VITE_CARTO_KEY (não vai para o git)
+├── CLAUDE.md                    # notas do projeto para o Claude Code
+├── public/                      # favicon e imagem do README
+└── src/
+    ├── main.jsx                 # ponto de entrada
+    ├── App.jsx                  # estado da app: filtros, seleção e sidebar
+    ├── index.css                # design system, temas e estilos do Leaflet
+    ├── lib/
+    │   ├── sources.js           # fontes (IPMA, EMSC, EONET, GDACS) e normalização dos eventos
+    │   ├── eonet.js             # API NASA EONET e funções de apoio (datas, queimadas)
+    │   ├── geo.js               # regiões e deteção de eventos repetidos
+    │   └── categoryConfig.js    # cor, nome e ícone de cada categoria
+    ├── hooks/
+    │   ├── useEvents.js         # carrega e junta os eventos das várias fontes
+    │   └── useTheme.js          # dark/light mode
+    └── components/              # cada um com o seu .module.css, exceto o MapView
+        ├── Header.jsx           # barra de topo com contadores e controlos
+        ├── Sidebar.jsx          # filtros, categorias e créditos das fontes
+        ├── MapView.jsx          # mapa Leaflet com marcadores, linhas e polígonos
+        └── EventDetail.jsx      # painel lateral de detalhe do evento
 ```
 
 ## Fontes de dados
