@@ -15,7 +15,7 @@
 
 ---
 
-![GeoTracker — mapa de eventos naturais ativos](public/preview.png)
+![GeoTracker — mapa de eventos naturais na Europa](public/preview.png)
 
 ## Sobre
 
